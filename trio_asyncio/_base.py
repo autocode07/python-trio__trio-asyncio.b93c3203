@@ -71,7 +71,6 @@ class TrioExecutor(concurrent.futures.ThreadPoolExecutor):
         self._running = True
         if limiter is None and max_workers is not None:
             limiter = trio.CapacityLimiter(max_workers)
-        self._limiter = limiter
 
     async def submit(self, func, *args):
         if not self._running:  # pragma: no cover
