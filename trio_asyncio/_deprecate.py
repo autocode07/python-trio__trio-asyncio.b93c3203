@@ -46,37 +46,19 @@ def warn_deprecated(thing, version, *, issue, instead, stacklevel=2):
 # @deprecated("0.2.0", issue=..., instead=...)
 # def ...
 def deprecated(version, *, thing=None, issue, instead):
-    def do_wrap(fn):
-        nonlocal thing
-
+    """TODO: Implement this function"""
+    def decorator(fn):
         @wraps(fn)
         def wrapper(*args, **kwargs):
-            warn_deprecated(thing, version, instead=instead, issue=issue)
+            warn_deprecated(
+                thing if thing is not None else fn,
+                version,
+                issue=issue,
+                instead=instead
+            )
             return fn(*args, **kwargs)
-
-        # If our __module__ or __qualname__ get modified, we want to pick up
-        # on that, so we read them off the wrapper object instead of the (now
-        # hidden) fn object
-        if thing is None:
-            thing = wrapper
-
-        if wrapper.__doc__ is not None:
-            doc = wrapper.__doc__
-            doc = doc.rstrip()
-            doc += "\n\n"
-            doc += ".. deprecated:: {}\n".format(version)
-            if instead is not None:
-                doc += "   Use {} instead.\n".format(_stringify(instead))
-            if issue is not None:
-                doc += "   For details, see `issue #{} <{}>`__.\n".format(
-                    issue, _url_for_issue(issue)
-                )
-            doc += "\n"
-            wrapper.__doc__ = doc
-
         return wrapper
-
-    return do_wrap
+    return decorator
 
 
 def deprecated_alias(old_qualname, new_fn, version, *, issue):
