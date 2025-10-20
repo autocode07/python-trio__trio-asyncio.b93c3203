@@ -131,10 +131,9 @@ class Trio_Asyncio_Wrapper:
     @property
     def loop(self):
         """The loop argument needs to be lazily evaluated."""
-        loop = self._loop
-        if loop is None:
-            loop = current_loop.get()
-        return loop
+        if self._loop is not None:
+            return self._loop
+        return current_loop()
 
     def __get__(self, obj, cls):
         """If this is used to decorate an instance/class method,
